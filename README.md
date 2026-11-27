@@ -44,3 +44,35 @@ A short-lived access token is sent with regular API requests to access protected
 The auth middleware extracts the token from the Authorization header, verifies its signature and expiration, reads the user info from the payload, and attaches it to the request object before passing control to the route.
 
 To add role-based authorization in your setup, add a role field to the user and JWT payload, create a middleware that checks the user's role and returns a 403 error if unauthorized, and attach that middleware to admin-only routes.
+
+Activity 10
+
+Why is email verification important for security? What problems does it prevent?
+It proves the person actually owns that inbox before letting them in. That stops fake signups, bots, and people registering accounts with someone else's email.
+
+Explain the "always return success" pattern in forgot password. Why is it a security best practice?
+You send back the same normal success message whether the email is in your database or not. That way an attacker can't just spam the reset form to figure out which emails have accounts.
+
+What's the difference between a verification token and a reset token? Why do they have different expiration times?
+A verification token proves you own the email when signing up, while a reset token lets you change a password. Verification links can usually sit for a day or so, while reset links expire fast (like 15 to 60 minutes) because someone getting hold of a reset link is a bigger takeover risk.
+
+Why do we use crypto.randomBytes(32) instead of Math.random() or Date.now() for token generation?
+Tokens need to be hard to guess and unpredictable, not generated from basic random helpers or timestamps that someone could figure out or line up with when the request happened.
+
+What happens if a user never verifies their email? How does your system handle this?
+Their account stays unverified (isVerified: false), and login blocks them with a 401 until they verify from the email link (or hit resend verification if you added that).
+
+Explain why tokens are cleared after use. What security risk does this prevent?
+Wiping the token and expiry right after it's used stops replay attacks. Once a link is used, nobody else—or the same person later—can reuse it to verify or reset again.
+
+What is email enumeration and how does your implementation prevent it?
+Email enumeration is when someone figures out if an email is registered by watching different error messages or response behavior. Returning that same generic message on forgot-password shuts that down.
+
+If you had to implement two-factor authentication (2FA) on top of this system, how would you approach it?
+After checking the password, don't give out the final JWT right away—ask for a 2FA code instead (either a code from an authenticator app or a short-lived code sent out), verify it, and then issue the token.
+
+What are the trade-offs between using Ethereal (test service) vs. SendGrid (production service)?
+Ethereal is great and free for local testing because it catches emails and gives you a preview link without bothering real inboxes. SendGrid actually delivers to real users in production with tracking and deliverability tools, but you have to deal with API keys, domain setup, and paid plans.
+
+How would you handle a situation where a user's email provider marks your emails as spam?
+Set up SPF, DKIM, and DMARC on your domain, send from a real/verified address, avoid spammy-looking text/links, and keep an eye on bounces and spam complaints in your email provider.

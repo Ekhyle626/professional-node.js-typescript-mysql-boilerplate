@@ -1,23 +1,59 @@
-import { Entity, Column, Index } from 'typeorm';
-import { BaseEntity } from './BaseEntity';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index
+} from 'typeorm';
 
 @Entity('users')
-export class User extends BaseEntity {
-  @Column({ unique: true })
+@Index(['email'], { unique: true })
+@Index(['verificationToken'], { unique: true })
+@Index(['resetPasswordToken'], { unique: true })
+export class User {
+  @PrimaryGeneratedColumn()
+  id!: number;
+
+  @Column({ length: 100 })
+  name!: string;
+
+  @Column({ length: 100, unique: true })
   email!: string;
 
-  @Column({ select: false })
+  @Column({ length: 255, select: false })
   password!: string;
 
-  @Column({ name: 'first_name', length: 100 })
-  firstName!: string;
-
-  @Column({ name: 'last_name', length: 100 })
-  lastName!: string;
-
-  @Column({ name: 'is_active', default: true })
+  @Column({ default: true })
   isActive!: boolean;
 
-  @Column({ name: 'is_email_verified', default: false })
-  isEmailVerified!: boolean;
+  // === EMAIL VERIFICATION FIELDS ===
+
+  @Column({ default: false })
+  isVerified!: boolean;
+
+  @Column({ type: 'varchar', length: 255, nullable: true, select: false })
+  verificationToken!: string | null;
+
+  @Column({ type: 'datetime', nullable: true })
+  verificationTokenExpiry!: Date | null;
+
+  // === PASSWORD RESET FIELDS ===
+
+  @Column({ type: 'varchar', length: 255, nullable: true, select: false })
+  resetPasswordToken!: string | null;
+
+  @Column({ type: 'datetime', nullable: true })
+  resetPasswordExpiry!: Date | null;
+
+  // === EXISTING FIELDS ===
+
+  @Column({ type: 'int', nullable: true })
+  age?: number;
+
+  @CreateDateColumn()
+  createdAt!: Date;
+
+  @UpdateDateColumn()
+  updatedAt!: Date;
 }

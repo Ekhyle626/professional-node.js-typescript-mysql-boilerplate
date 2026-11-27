@@ -40,4 +40,80 @@ export class AuthController {
       data: user,
     });
   }
+
+  /**
+   * POST /api/auth/send-verification - Send verification email to authenticated user
+   */
+  static async sendVerificationEmail(req: Request, res: Response) {
+    const userId = Number(req.user?.userId);
+
+    if (!userId || Number.isNaN(userId)) {
+      throw new UnauthorizedError('Invalid or missing user in token');
+    }
+
+    await AuthService.sendVerificationEmail(userId);
+
+    res.status(200).json({
+      success: true,
+      message: 'Verification email sent',
+    });
+  }
+
+  /**
+   * GET /api/auth/verify-email?token=... - Verify email address using token
+   */
+  static async verifyEmail(req: Request, res: Response) {
+    const token = String(req.query.token ?? '');
+
+    if (!token) {
+      throw new UnauthorizedError('Verification token is required');
+    }
+
+    await AuthService.verifyEmail(token);
+
+    res.status(200).json({
+      success: true,
+      message: 'Email verified successfully',
+    });
+  }
+
+  /**
+   * POST /api/auth/forgot-password - Request password reset email
+   */
+  static async forgotPassword(req: Request, res: Response) {
+    const email = String(req.body?.email ?? '');
+
+    if (!email) {
+      throw new UnauthorizedError('Email is required');
+    }
+
+    await AuthService.forgotPassword(email);
+
+    res.status(200).json({
+      success: true,
+      message:
+        'If an account with that email exists, a password reset link has been sent',
+    });
+  }
+
+  /**
+   * POST /api/auth/reset-password - Reset password using token
+   */
+  static async resetPassword(req: Request, res: Response) {
+    const token = String(req.body?.token ?? '');
+    const newPassword = String(
+      req.body?.newPassword ?? req.body?.password ?? ''
+    );
+
+    if (!token || !newPassword) {
+      throw new UnauthorizedError('Token and new password are required');
+    }
+
+    await AuthService.resetPassword(token, newPassword);
+
+    res.status(200).json({
+      success: true,
+      message: 'Password reset successfully',
+    });
+  }
 }

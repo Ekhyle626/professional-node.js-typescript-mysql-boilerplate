@@ -14,6 +14,14 @@ const envSchema = Joi.object({
   DB_PASSWORD: Joi.string().required(),
   DB_DATABASE: Joi.string().required(),
   FRONTEND_URL: Joi.string().uri().default('http://localhost:4200'),
+  APP_URL: Joi.string().uri().default('http://localhost:3000'),
+
+  // SMTP / Email configuration
+  SMTP_HOST: Joi.string().required(),
+  SMTP_PORT: Joi.number().default(587),
+  SMTP_USER: Joi.string().required(),
+  SMTP_PASS: Joi.string().required(),
+  EMAIL_FROM: Joi.string().default('App <test@example.com>'),
 
   // JWT configuration
   JWT_SECRET: Joi.string().min(32).required(),
@@ -42,6 +50,16 @@ export const config = {
     database: env.DB_DATABASE,
   },
   frontendUrl: env.FRONTEND_URL,
+  appUrl: env.APP_URL,
+
+  // Email config
+  email: {
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    user: env.SMTP_USER,
+    pass: env.SMTP_PASS,
+    from: env.EMAIL_FROM,
+  },
 
   // JWT config
   jwt: {
