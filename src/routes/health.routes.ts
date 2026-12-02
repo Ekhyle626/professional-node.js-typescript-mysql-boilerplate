@@ -7,7 +7,7 @@ const router = Router();
 router.get(
   '/',
   asyncHandler(async (_req: Request, res: Response) => {
-    const dbHealthy = AppDataSource.isInitialized;
+    const dbHealthy = AppDataSource.isInitialized;  
 
     res.status(dbHealthy ? 200 : 503).json({
       success: dbHealthy,

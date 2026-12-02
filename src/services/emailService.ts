@@ -20,7 +20,13 @@ const transporter = nodemailer.createTransport({
 transporter
   .verify()
   .then(() => logger.info('✅ Email service connected'))
-  .catch((error) => logger.error('❌ Email service connection failed', { error }));
+  .catch((error: any) =>
+    logger.error('❌ Email service connection failed', {
+      message: error?.message,
+      code: error?.code,
+      response: error?.response,
+    })
+  );
 
 export class EmailService {
   /**
@@ -150,7 +156,7 @@ export class EmailService {
   }) {
     try {
       const info = await transporter.sendMail({
-        from: `"Your App" <${config.email.from}>`,
+        from: config.email.from,
         to: options.to,
         subject: options.subject,
         html: options.html,
@@ -169,11 +175,13 @@ export class EmailService {
       }
 
       return info;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to send email', {
         to: options.to,
         subject: options.subject,
-        error,
+        message: error?.message,
+        code: error?.code,
+        response: error?.response,
       });
       throw new InternalError('Failed to send email');
     }
