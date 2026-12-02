@@ -76,3 +76,36 @@ Ethereal is great and free for local testing because it catches emails and gives
 
 How would you handle a situation where a user's email provider marks your emails as spam?
 Set up SPF, DKIM, and DMARC on your domain, send from a real/verified address, avoid spammy-looking text/links, and keep an eye on bounces and spam complaints in your email provider.
+
+Activity 11 
+## Reflection Questions
+
+### 1. Three main modern Angular features used & DX
+Standalone components, functional guards/interceptors, and Signals. They cut down boilerplate, keep code easy to read, and make state changes simpler to track without extra setup.
+
+### 2. Signals vs. RxJS (and when to use each)
+Signals are best for reactive UI/app state (like current user or loading flags) with no subscription cleanup needed. RxJS is best for async streams like HTTP requests, retries, or form/event streams.
+
+### 3. Why have both an auth interceptor and an error interceptor?
+The auth interceptor attaches the token to requests automatically so you don't repeat it everywhere. The error interceptor handles failed responses (like 401 or server errors) in one place so error behavior stays consistent.
+
+### 4. How do route guards improve security and UX?
+They block unauthorized users from opening protected pages like `/dashboard` and redirect them to login cleanly instead of letting them hit a broken page first. (The backend still enforces the real security.)
+
+### 5. What is lazy loading and why does it matter for performance?
+Lazy loading only loads a page or feature when the user actually visits it. That keeps the initial app load smaller and faster.
+
+### 6. "Single source of truth" in AuthService
+`AuthService` holds the main auth state and user info so every component, guard, and interceptor reads from the same place instead of having mismatched copies.
+
+### 7. Challenges connecting Angular to Node.js & how they were solved
+Matching API URLs/ports, keeping request/response fields aligned, and debugging email/auth flow issues using real backend logs instead of guessing.
+
+### 8. Adding a new feature (like profile editing)
+Build the backend route and validation first, add the service method and types in Angular, then create the form component and update `AuthService` state when saved.
+
+### 9. Frontend security considerations
+Keep tokens handled safely, clear them on logout/invalid session, avoid `innerHTML` or unsafe HTML bindings to prevent XSS, and always double-check permissions on the backend.
+
+### 10. How this shows Integrative Programming
+It connects separate parts—Angular on the frontend, Node/Express on the backend, MySQL for data, and email delivery—so they work together as one system.
