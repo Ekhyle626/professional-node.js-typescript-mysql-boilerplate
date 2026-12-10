@@ -10,27 +10,30 @@ const transporter = nodemailer.createTransport({
   host: config.email.host,
   port: config.email.port,
   secure: config.email.port === 465,
+  connectionTimeout: 5000,
+  greetingTimeout: 5000,
+  socketTimeout: 5000,
   auth: {
     user: config.email.user,
     pass: config.email.pass,
   },
 });
 
-// Verify connection on startup
-transporter
-  .verify()
-  .then(() => logger.info('✅ Email service connected'))
-  .catch((error: any) =>
-    logger.error('❌ Email service connection failed', {
-      message: error?.message,
-      code: error?.code,
-      response: error?.response,
-    })
-  );
+if (process.env.NODE_ENV !== 'production') {
+  transporter
+    .verify()
+    .then(() => logger.info('✅ Email service connected'))
+    .catch((error: any) =>
+      logger.warn('⚠️ Email service verification skipped/failed', {
+        message: error?.message,
+        code: error?.code,
+      })
+    );
+}
 
 export class EmailService {
   /**
-   * Send verification email
+- Send verification email
    */
   static async sendVerificationEmail(email: string, token: string) {
     const verificationLink = `${config.frontendUrl}/verify-email?token=${token}`;
@@ -84,7 +87,7 @@ export class EmailService {
   }
 
   /**
-   * Send password reset email
+- Send password reset email
    */
   static async sendPasswordResetEmail(email: string, token: string) {
     const resetLink = `${config.frontendUrl}/reset-password?token=${token}`;
@@ -147,7 +150,7 @@ export class EmailService {
   }
 
   /**
-   * Generic email sender
+- Generic email sender
    */
   private static async sendEmail(options: {
     to: string;
