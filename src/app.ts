@@ -6,7 +6,7 @@ import {
   requestSizeLimiter,
 } from './middleware/security';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
-import routes from '.';
+import { authRoutes } from './routes/auth.routes';
 import { createLogger } from './utils/logger';
 
 const logger = createLogger('App');
@@ -27,9 +27,9 @@ export const createApp = (): Application => {
     next();
   });
 
-  app.use('/api/v1', routes);
+  app.use('/api/v1', authRoutes);
   // Backward-compatible API prefix for existing clients.
-  app.use('/api', routes);
+  app.use('/api', authRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
