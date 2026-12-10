@@ -39,7 +39,10 @@ export const authMiddleware = async (
     }
 
     const decoded = await AuthService.verifyToken(token);
-    req.user = decoded;
+    req.user = {
+      userId: String(decoded.userId),
+      email: decoded.email,
+    };
 
     logger.debug('Token validated', { userId: decoded.userId });
     next();

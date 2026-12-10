@@ -21,8 +21,32 @@ export interface CreateUserInput {
 
 export interface UpdateUserInput {
   email?: string;
+  name?: string;
   firstName?: string;
   lastName?: string;
+}
+
+function parseUserId(id: string): number {
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    throw new ValidationError('Invalid user ID');
+  }
+  return numericId;
+}
+
+function resolveFullName(input: {
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+}): string {
+  if (input.name?.trim()) {
+    return input.name.trim();
+  }
+  const combined = [input.firstName?.trim(), input.lastName?.trim()]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+  return combined;
 }
 
 export class UserService {
@@ -33,8 +57,9 @@ export class UserService {
   }
 
   async createUser(input: CreateUserInput): Promise<Omit<User, 'password'>> {
+    const normalizedEmail = input.email.trim().toLowerCase();
     const existingUser = await this.userRepository.findOne({
-      where: { email: input.email.toLowerCase() },
+      where: { email: normalizedEmail },
     });
 
     if (existingUser) {
@@ -42,25 +67,20 @@ export class UserService {
       throw new ConflictError('Email already registered');
     }
 
-    const hashedPassword = await bcrypt.hash(input.password, 12);
-    const nameParts = input.name?.trim().split(/\s+/).filter(Boolean) ?? [];
-    const firstName =
-      input.firstName?.trim() || nameParts[0] || '';
-    const lastName =
-      input.lastName?.trim() || nameParts.slice(1).join(' ') || '';
-
-    if (!firstName || !lastName) {
+    const fullName = resolveFullName(input);
+    if (!fullName) {
       throw new ValidationError(
-        'Provide a name or both firstName and lastName',
+        'Provide a name or both firstName and lastName'
       );
     }
 
+    const hashedPassword = await bcrypt.hash(input.password, 12);
+
     const user = this.userRepository.create({
-      email: input.email.toLowerCase(),
+      email: normalizedEmail,
       password: hashedPassword,
-      firstName,
-      lastName,
-    });
+      name: fullName,
+    } as Partial<User>);
 
     const savedUser = await this.userRepository.save(user);
     logger.info(`User created successfully: ${savedUser.id}`);
@@ -70,12 +90,10 @@ export class UserService {
   }
 
   async getUserById(id: string): Promise<Omit<User, 'password'>> {
-    if (!id || typeof id !== 'string') {
-      throw new ValidationError('Invalid user ID');
-    }
+    const numericId = parseUserId(id);
 
     const user = await this.userRepository.findOne({
-      where: { id },
+      where: { id: numericId },
     });
 
     if (!user) {
@@ -106,8 +124,10 @@ export class UserService {
       order: { createdAt: 'DESC' },
     });
 
+    const sanitizedUsers = users.map(({ password: _, ...rest }) => rest);
+
     return {
-      users,
+      users: sanitizedUsers,
       total,
       page: safePage,
       limit: safeLimit,
@@ -119,29 +139,28 @@ export class UserService {
     id: string,
     input: UpdateUserInput
   ): Promise<Omit<User, 'password'>> {
-    const user = await this.userRepository.findOne({ where: { id } });
+    const numericId = parseUserId(id);
+    const user = await this.userRepository.findOne({ where: { id: numericId } });
 
     if (!user) {
       throw new NotFoundError('User', id);
     }
 
-    if (input.email && input.email.toLowerCase() !== user.email) {
+    if (input.email && input.email.trim().toLowerCase() !== user.email) {
+      const normalizedEmail = input.email.trim().toLowerCase();
       const existingEmail = await this.userRepository.findOne({
-        where: { email: input.email.toLowerCase() },
+        where: { email: normalizedEmail },
       });
 
       if (existingEmail) {
         throw new ConflictError('Email already in use');
       }
-      user.email = input.email.toLowerCase();
+      user.email = normalizedEmail;
     }
 
-    if (input.firstName !== undefined) {
-      user.firstName = input.firstName.trim();
-    }
-
-    if (input.lastName !== undefined) {
-      user.lastName = input.lastName.trim();
+    const updatedName = resolveFullName(input);
+    if (updatedName) {
+      (user as User & { name?: string }).name = updatedName;
     }
 
     const updatedUser = await this.userRepository.save(user);
@@ -152,13 +171,14 @@ export class UserService {
   }
 
   async deleteUser(id: string): Promise<void> {
-    const user = await this.userRepository.findOne({ where: { id } });
+    const numericId = parseUserId(id);
+    const user = await this.userRepository.findOne({ where: { id: numericId } });
 
     if (!user) {
       throw new NotFoundError('User', id);
     }
 
-    await this.userRepository.softDelete(id);
+    await this.userRepository.softDelete(numericId);
     logger.info(`User soft deleted: ${id}`);
   }
 }
