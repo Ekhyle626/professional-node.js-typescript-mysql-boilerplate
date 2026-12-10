@@ -11,11 +11,14 @@ export const helmetMiddleware = helmet({
 
 export const corsMiddleware = cors({
   origin: (origin, callback) => {
-    const allowedOrigins = [config.frontendUrl];
+    const allowedOrigins = [config.frontendUrl].filter(Boolean);
     if (config.isDev) {
       allowedOrigins.push(
         'http://localhost:3000',
         'http://localhost:4200',
+        'http://localhost:4201',
+        'http://127.0.0.1:4200',
+        'http://127.0.0.1:4201',
         'http://localhost:5173'
       );
     }
@@ -71,7 +74,7 @@ export const requestSizeLimiter = (
       success: false,
       error: {
         code: 'PAYLOAD_TOO_LARGE',
-        message: 'Request payload exceeds 10MB limit',
+        message: 'Request payload is too large. Maximum allowed size is 10MB.',
       },
     });
   }
