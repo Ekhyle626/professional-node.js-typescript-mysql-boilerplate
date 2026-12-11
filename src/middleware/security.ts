@@ -11,22 +11,30 @@ export const helmetMiddleware = helmet({
 
 export const corsMiddleware = cors({
   origin: (origin, callback) => {
-    const allowedOrigins = [config.frontendUrl].filter(Boolean);
+    const allowedOrigins = [
+      config.frontendUrl,
+      'http://localhost:4200',
+      'http://127.0.0.1:4200',
+      'https://auth-frontend-git-main-ethan-0768.vercel.app',
+    ].filter(Boolean);
+
     if (config.isDev) {
       allowedOrigins.push(
         'http://localhost:3000',
-        'http://localhost:4200',
         'http://localhost:4201',
-        'http://127.0.0.1:4200',
         'http://127.0.0.1:4201',
         'http://localhost:5173'
       );
     }
 
-    if (!origin || allowedOrigins.includes(origin)) {
+    const isAllowedVercelPreview =
+      typeof origin === 'string' &&
+      /^https:\/\/auth-frontend-.*-ethan-0768\.vercel\.app$/.test(origin);
+
+    if (!origin || allowedOrigins.includes(origin) || isAllowedVercelPreview) {
       callback(null, true);
     } else {
-      callback(new Error('Not allowed by CORS'));
+      callback(null, false);
     }
   },
   credentials: true,
